@@ -1,0 +1,807 @@
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecurePass Pro - Password Generator</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #764ba2;
+            --secondary-color: #667eea;
+            --accent-gradient: linear-gradient(135deg, #a755f7 0%, #ec4899 100%);
+            --strong-color: #10b981;
+            --good-color: #3b82f6;
+            --fair-color: #f59e0b;
+            --weak-color: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Deeper, more sophisticated background gradient */
+            background: linear-gradient(135deg, #1f1f3f 0%, #0a0a1a 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header h1 span {
+            /* Vibrant accent gradient */
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card {
+            /* Frosted glass effect */
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease-out;
+        }
+        
+        /* Password Display */
+        .password-display {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-align: center;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-all;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .password-display:hover {
+            box-shadow: 0 0 20px rgba(167, 85, 247, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        button {
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: inherit;
+            letter-spacing: 0.5px;
+        }
+
+        .generate-btn {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.7);
+        }
+        
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        
+        /* Strength Meter */
+        .strength-meter {
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+        }
+
+        .strength-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease-out, background-color 0.5s;
+            border-radius: 12px;
+        }
+
+        .strength-info {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        /* Range Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 5px;
+            outline: none;
+            transition: background 0.15s ease-in-out;
+            margin-top: 0.5rem;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #f093fb; /* Accent color */
+            cursor: grab;
+            border: 3px solid white;
+            box-shadow: 0 0 10px rgba(240, 147, 251, 0.5);
+            transition: background 0.3s, transform 0.1s;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:active {
+            cursor: grabbing;
+            transform: scale(1.1);
+        }
+        
+        /* Custom Checkbox Styling */
+        .checkbox-item input[type="checkbox"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            min-width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 1rem;
+            position: relative;
+            transition: all 0.2s;
+            display: grid;
+            place-content: center;
+        }
+
+        .checkbox-item input[type="checkbox"]::before {
+            content: "\f00c"; /* Font Awesome check icon */
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            color: white;
+            font-size: 0.8rem;
+            transform: scale(0);
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .checkbox-item input[type="checkbox"]:checked {
+            background: var(--strong-color);
+            border-color: var(--strong-color);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        .checkbox-item input[type="checkbox"]:checked::before {
+            transform: scale(1);
+        }
+        
+        .checkbox-item label {
+            user-select: none;
+            transition: color 0.2s;
+        }
+        
+        .checkbox-item:has(input[type="checkbox"]:checked) label {
+            color: #d1d5db; /* Slight dimming for checked options */
+        }
+
+
+        .stats {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1.25rem 0.5rem;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            transition: background 0.2s;
+        }
+        
+        .stat-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* History */
+        .history-item {
+            background: rgba(255, 255, 255, 0.08);
+            transition: background 0.2s;
+        }
+        
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .history-item button {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .history-item button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Toast Styling */
+        .toast {
+            bottom: 2rem;
+            right: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+        
+        .toast.danger { background: var(--weak-color); }
+        .toast.warning { background: var(--fair-color); }
+        .toast.success { background: var(--strong-color); }
+
+        /* Media Queries */
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+                align-items: flex-start; /* Align top on mobile */
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .password-display {
+                font-size: 1rem;
+            }
+            
+            .stat-value {
+                font-size: 1.5rem;
+            }
+            
+            .toast {
+                bottom: 1rem;
+                left: 50%;
+                right: auto;
+                transform: translateX(-50%);
+                width: 90%;
+            }
+            
+            @keyframes slideIn {
+                from { transform: translate(-50%, 100px); }
+                to { transform: translate(-50%, 0); }
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-shield-halved"></i> Secure<span>Pass</span> Pro</h1>
+            <p>Generate Ultra-Strong Passwords Instantly</p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="card">
+            <!-- Password Display -->
+            <div class="password-display" id="passwordDisplay" onclick="copyPassword()">
+                Click Generate to create password
+            </div>
+
+            <!-- Buttons -->
+            <div class="buttons">
+                <button class="generate-btn" onclick="generatePassword()">
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                    Generate Password
+                </button>
+                <button class="copy-btn" onclick="copyPassword()">
+                    <i class="fas fa-copy"></i>
+                    Copy
+                </button>
+            </div>
+
+            <!-- Strength Meter -->
+            <div class="strength-meter">
+                <div class="strength-header">
+                    <span>Password Strength:</span>
+                    <span id="strengthText">-</span>
+                </div>
+                <div class="strength-bar">
+                    <div class="strength-fill" id="strengthFill"></div>
+                </div>
+                <div class="strength-info">
+                    <span>Time to crack: <strong id="crackTime">-</strong></span>
+                    <span>Entropy: <strong id="entropy">0 bits</strong></span>
+                </div>
+            </div>
+
+            <!-- Options -->
+            <div class="options">
+                <div class="option-title">
+                    <i class="fas fa-sliders"></i>
+                    Customize Password
+                </div>
+
+                <!-- Length -->
+                <div class="length-control">
+                    <div class="length-header">
+                        <span>Length</span>
+                        <span class="length-value" id="lengthValue">16</span>
+                    </div>
+                    <input type="range" id="lengthSlider" min="4" max="64" value="16" oninput="updateLength()">
+                </div>
+
+                <!-- Character Types -->
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="uppercase" checked>
+                        <label for="uppercase">
+                            <i class="fas fa-font"></i>
+                            Uppercase Letters (A-Z)
+                        </label>
+                    </div>
+
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="lowercase" checked>
+                        <label for="lowercase">
+                            <i class="fas fa-text-slash"></i>
+                            Lowercase Letters (a-z)
+                        </label>
+                    </div>
+
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="numbers" checked>
+                        <label for="numbers">
+                            <i class="fas fa-hashtag"></i>
+                            Numbers (0-9)
+                        </label>
+                    </div>
+
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="symbols" checked>
+                        <label for="symbols">
+                            <i class="fas fa-at"></i>
+                            Symbols (!@#$%^&*)
+                        </label>
+                    </div>
+
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="excludeSimilar">
+                        <label for="excludeSimilar">
+                            <i class="fas fa-ban"></i>
+                            Exclude Similar (i, l, 1, L, o, 0, O)
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="card">
+            <div class="option-title">
+                <i class="fas fa-chart-line"></i>
+                Statistics
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-value" id="totalGenerated">0</span>
+                    <span class="stat-label">Generated</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="totalCopied">0</span>
+                    <span class="stat-label">Copied</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="strongCount">0</span>
+                    <span class="stat-label">Strong</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="avgStrength">-</span>
+                    <span class="stat-label">Avg Strength</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="card">
+            <div class="option-title">
+                <i class="fas fa-clock-rotate-left"></i>
+                Password History
+                <button class="copy-btn" onclick="clearHistory()" style="margin-left: auto; padding: 0.5rem 1rem;">
+                    <i class="fas fa-trash"></i>
+                    Clear
+                </button>
+            </div>
+            <div class="history" id="historyList">
+                <p style="text-align: center; opacity: 0.7; padding: 2rem;">No passwords generated yet</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Password copied!</span>
+    </div>
+
+    <script>
+        // State
+        let currentPassword = '';
+        let stats = {
+            generated: 0,
+            copied: 0,
+            strong: 0,
+            strengthSum: 0
+        };
+        let history = [];
+
+        // Character sets
+        const charSets = {
+            uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+            lowercase: 'abcdefghijklmnopqrstuvwxyz',
+            numbers: '0123456789',
+            symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?',
+        };
+
+        const similar = 'il1Lo0O';
+
+        // Update length display
+        function updateLength() {
+            const length = document.getElementById('lengthSlider').value;
+            document.getElementById('lengthValue').textContent = length;
+        }
+
+        // Generate password
+        function generatePassword() {
+            const length = parseInt(document.getElementById('lengthSlider').value);
+            const useUppercase = document.getElementById('uppercase').checked;
+            const useLowercase = document.getElementById('lowercase').checked;
+            const useNumbers = document.getElementById('numbers').checked;
+            const useSymbols = document.getElementById('symbols').checked;
+            const excludeSimilar = document.getElementById('excludeSimilar').checked;
+
+            // Build character pool
+            let chars = '';
+            if (useUppercase) chars += charSets.uppercase;
+            if (useLowercase) chars += charSets.lowercase;
+            if (useNumbers) chars += charSets.numbers;
+            if (useSymbols) chars += charSets.symbols;
+
+            if (chars === '') {
+                showToast('Please select at least one character type!', 'danger');
+                return;
+            }
+
+            // Exclude similar characters
+            if (excludeSimilar) {
+                chars = chars.split('').filter(c => !similar.includes(c)).join('');
+            }
+
+            // Generate password
+            let password = '';
+            // Ensure at least one of each selected type is included (improves distribution and strength scoring consistency)
+            let requiredChars = [];
+            if (useUppercase) requiredChars.push(charSets.uppercase);
+            if (useLowercase) requiredChars.push(charSets.lowercase);
+            if (useNumbers) requiredChars.push(charSets.numbers);
+            if (useSymbols) requiredChars.push(charSets.symbols);
+
+            // Add one required character for each selected type, up to the password length
+            for (let i = 0; i < Math.min(length, requiredChars.length); i++) {
+                const requiredSet = requiredChars[i];
+                password += requiredSet.charAt(Math.floor(Math.random() * requiredSet.length));
+            }
+            
+            // Fill the rest of the password length
+            for (let i = password.length; i < length; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            
+            // Shuffle the password to ensure required characters are not just at the start
+            password = password.split('').sort(() => 0.5 - Math.random()).join('');
+
+
+            currentPassword = password;
+            document.getElementById('passwordDisplay').textContent = password;
+
+            // Calculate strength
+            const strengthScore = calculateStrength(password);
+            
+            // Update stats
+            stats.generated++;
+            document.getElementById('totalGenerated').textContent = stats.generated;
+
+            // Add to history
+            addToHistory(password);
+
+            showToast('Password generated successfully!', 'success');
+        }
+
+        // Calculate strength and update UI elements
+        function calculateStrength(password) {
+            let strength = 0;
+            const length = password.length;
+
+            // Base Score from Length
+            if (length >= 8) strength += 20;
+            if (length >= 12) strength += 20;
+            if (length >= 16) strength += 20;
+
+            // Character variety checks
+            const hasLower = /[a-z]/.test(password);
+            const hasUpper = /[A-Z]/.test(password);
+            const hasNumber = /[0-9]/.test(password);
+            const hasSymbol = /[^a-zA-Z0-9]/.test(password);
+
+            if (hasLower) strength += 10;
+            if (hasUpper) strength += 10;
+            if (hasNumber) strength += 10;
+            if (hasSymbol) strength += 10;
+            
+            // Cap strength at 100 for display purposes
+            if (strength > 100) strength = 100;
+
+            // Entropy calculation (more accurate measure)
+            let charset = 0;
+            if (hasLower) charset += 26;
+            if (hasUpper) charset += 26;
+            if (hasNumber) charset += 10;
+            // Use a specific count for symbols in the default set
+            if (hasSymbol) charset += 32; 
+
+            const entropy = length > 0 ? Math.log2(Math.pow(charset, length)) : 0;
+            document.getElementById('entropy').textContent = Math.round(entropy) + ' bits';
+
+            // Determine Time to Crack based on Entropy (simple heuristic)
+            let crackTimeText = 'Seconds';
+            if (entropy >= 28) crackTimeText = 'Hours';
+            if (entropy >= 36) crackTimeText = 'Days';
+            if (entropy >= 60) crackTimeText = 'Years';
+            if (entropy >= 80) crackTimeText = 'Centuries';
+            if (entropy >= 100) crackTimeText = 'Millennia';
+
+            // Update strength display
+            const strengthFill = document.getElementById('strengthFill');
+            const strengthText = document.getElementById('strengthText');
+            const crackTime = document.getElementById('crackTime');
+
+            strengthFill.style.width = strength + '%';
+
+            let fillColor;
+            let statusText;
+            
+            if (strength < 40) {
+                fillColor = 'var(--weak-color)';
+                statusText = 'Weak';
+            } else if (strength < 60) {
+                fillColor = 'var(--fair-color)';
+                statusText = 'Fair';
+            } else if (strength < 80) {
+                fillColor = 'var(--good-color)';
+                statusText = 'Good';
+            } else {
+                fillColor = 'var(--strong-color)';
+                statusText = 'Very Strong';
+                stats.strong++;
+                document.getElementById('strongCount').textContent = stats.strong;
+            }
+            
+            strengthFill.style.background = fillColor;
+            strengthText.textContent = statusText;
+            strengthText.style.color = fillColor;
+            crackTime.textContent = crackTimeText;
+
+            // Update average strength
+            stats.strengthSum += strength;
+            const avg = Math.round(stats.strengthSum / stats.generated);
+            let avgText = 'Weak';
+            if (avg >= 40) avgText = 'Fair';
+            if (avg >= 60) avgText = 'Good';
+            if (avg >= 80) avgText = 'Strong';
+            document.getElementById('avgStrength').textContent = avgText;
+            
+            return strength;
+        }
+
+        // Copy password
+        function copyPassword() {
+            if (!currentPassword) {
+                showToast('Generate a password first!', 'warning');
+                return;
+            }
+
+            // Use the non-deprecated method as it's the modern standard
+            navigator.clipboard.writeText(currentPassword).then(() => {
+                stats.copied++;
+                document.getElementById('totalCopied').textContent = stats.copied;
+                showToast('Password copied to clipboard!', 'success');
+            }).catch(() => {
+                // Fallback attempt (using document.execCommand if modern API fails)
+                try {
+                    const tempInput = document.createElement('input');
+                    tempInput.value = currentPassword;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    stats.copied++;
+                    document.getElementById('totalCopied').textContent = stats.copied;
+                    showToast('Password copied to clipboard (Fallback)!', 'success');
+                } catch (err) {
+                    showToast('Failed to copy password (Check browser permissions)', 'danger');
+                }
+            });
+        }
+
+        // Add to history
+        function addToHistory(password) {
+            history.unshift(password);
+            if (history.length > 10) history.pop();
+
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+
+            history.forEach((pwd, index) => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.innerHTML = `
+                    <span>${pwd}</span>
+                    <button class="copy-btn" onclick="copyFromHistory(${index})">
+                        <i class="fas fa-copy"></i>
+                        Copy
+                    </button>
+                `;
+                historyList.appendChild(item);
+            });
+            
+            if (history.length === 0) {
+                 historyList.innerHTML = '<p style="text-align: center; opacity: 0.7; padding: 2rem;">No passwords generated yet</p>';
+            }
+        }
+
+        // Copy from history
+        function copyFromHistory(index) {
+            const password = history[index];
+            currentPassword = password; // Also set the current password to the history item
+            document.getElementById('passwordDisplay').textContent = password;
+            calculateStrength(password);
+            
+            navigator.clipboard.writeText(password).then(() => {
+                stats.copied++;
+                document.getElementById('totalCopied').textContent = stats.copied;
+                showToast('Password copied from history!', 'success');
+            }).catch(() => {
+                showToast('Failed to copy password from history', 'danger');
+            });
+        }
+
+        // Clear history
+        function clearHistory() {
+            history = [];
+            document.getElementById('historyList').innerHTML = '<p style="text-align: center; opacity: 0.7; padding: 2rem;">No passwords generated yet</p>';
+            showToast('History cleared!', 'success');
+        }
+
+        // Show toast (with dynamic type styling)
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = toast.querySelector('i');
+            
+            toastMessage.textContent = message;
+            
+            // Reset classes
+            toast.classList.remove('danger', 'warning', 'success');
+            
+            if (type === 'danger') {
+                toast.classList.add('danger');
+                toastIcon.className = 'fas fa-exclamation-circle';
+            } else if (type === 'warning') {
+                toast.classList.add('warning');
+                toastIcon.className = 'fas fa-triangle-exclamation';
+            } else {
+                toast.classList.add('success');
+                toastIcon.className = 'fas fa-check-circle';
+            }
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Generate on load
+        window.onload = () => {
+            updateLength();
+            generatePassword();
+        };
+    </script>
+</body>
+</html>
